@@ -1,6 +1,5 @@
 import pygame
 import numpy as np
-import sys
 import random 
 from collections import deque
 
@@ -199,79 +198,3 @@ class CartPoleVisualizer:
     def close(self):
         """Close the pygame window."""
         pygame.quit()
-
-
-def main():
-    # Create environment, replay buffer and visualizer
-    env = CartPoleEnv()
-    viz = CartPoleVisualizer()
-    memory = ReplayBuffer(capacity=10000)
-    
-    # Simulation parameters
-    force_magnitude = 10.0
-    running = True
-    
-    print("Controls:")
-    print("  Left Arrow  - Apply force to the left")
-    print("  Right Arrow - Apply force to the right")
-    print("  R - Reset to upright position")
-    print("  ESC - Quit")
-    print("\nGoal: Keep the pole upright!")
-    
-    try:
-        while running:
-            # Handle events
-            force = 0.0
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        running = False
-                    elif event.key == pygame.K_r:
-                        env.reset()
-                        viz.draw_reset_message()
-                        pygame.time.wait(200)  # Brief pause to show reset message
-            
-            # Check continuous key presses
-            keys = pygame.key.get_pressed()
-            if keys[pygame.K_LEFT]:
-                force = -force_magnitude
-            elif keys[pygame.K_RIGHT]:
-                force = force_magnitude
-
-            # Current state before taking action
-            state = env.state.copy()
-
-            # Map force to a discrete action for replay memory
-            # 0 = left/no-force, 1 = right
-            action = 1 if force > 0 else 0
-            
-            # Step sim
-            next_state, reward, done, _ = env.step(force)
-
-            # Store experience in replay buffer
-            memory.push(state, action, reward, next_state, done)
-
-            # Sample once enough experience is collected
-            if len(memory) > 64:
-                # TODO: AI Samples batch 
-                pass
-            
-            # Draw current state
-            viz.draw(next_state)
-            
-            # Auto-reset only if cart goes off screen
-            if done:
-                env.reset()
-            
-            # Control frame rate
-            viz.clock.tick(50)  # 50 FPS
-    
-    finally:
-        viz.close()
-        sys.exit()
-
-
-if __name__ == "__main__":
-    main()
