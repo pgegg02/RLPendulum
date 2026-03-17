@@ -75,6 +75,16 @@ class CartPoleEnv:
         """
         x, x_dot, theta, theta_dot = self.state
         
+        reward = 1.0 # Base reward to encourage agent (with only penalties will learn to do fail)
+        
+        # Angle penalty: Punish agent for tilting 
+        angle_penalty = (abs(theta) / self.terminal_angle)
+        
+        # Position penalty: Punish agent for drifting from center 
+        position_penalty = 0.1 * (x**2) 
+        
+        reward = reward - angle_penalty - position_penalty
+        
         # Cart-pole equations of motion
         cos_theta = np.cos(theta)
         sin_theta = np.sin(theta)
@@ -102,18 +112,15 @@ class CartPoleEnv:
         # Check termination conditions
         done = bool(abs(theta) > self.terminal_angle or abs(x) > self.terminal_x)
 
-        if not done: 
-            reward = 1.0 - (abs(theta) / self.terminal_angle) # 0 to 1 reward based on pole angle
-        else:
-            reward = -10 # penalty for failure (pole falling or cart going off screen)
-        
+        if done:
+            reward = -10
         return self.state.copy(), reward, done, {}
 
 
 class CartPoleVisualizer:
     """Pygame visualization for CartPole."""
     
-    def __init__(self, width=800, height=400):
+    def __init__(self, width=1400, height=700):
         pygame.init()
         self.width = width
         self.height = height
